@@ -274,42 +274,74 @@
   }
   if (location.hash) revealRecord();
 
+  const menu = document.querySelector(".ind-menu");
+  const mast = menu.closest(".mast");
+  const collapse = () => menu.setAttribute("aria-expanded", "false");
+  menu.hidden = false;
+  menu.addEventListener("click", () => {
+    menu.setAttribute("aria-expanded", String(menu.getAttribute("aria-expanded") !== "true"));
+  });
+  byId("menu-lab").addEventListener("click", collapse);
+  document.addEventListener("click", e => { if (!mast.contains(e.target)) collapse(); });
+  mast.addEventListener("focusout", e => { if (!mast.contains(e.relatedTarget)) collapse(); });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
+      collapse();
+      menu.focus();
+    }
+  });
+
   const stage = byId("palco-3d");
   const start = byId("iniciar-visita");
   const stop = byId("encerrar-visita");
-  const cover = stage.querySelector("img");
+  const hero = stage.closest(".lab-tour");
+  const bar = hero.querySelector(".tour-actions");
+  const meta = hero.querySelector(".tour-meta");
+  const launch = bar.querySelector(".visit-link");
+  const nav = document.querySelector('.mast a[href="#visita"]');
   let visitOrigin = null;
-  for (const link of all("#iniciar-visita, [data-visita]")) {
+  function tourState(open) {
+    hero.classList.toggle("playing", open);
+    stop.hidden = bar.hidden = meta.hidden = !open;
+    start.hidden = open;
+    start.setAttribute("aria-expanded", String(open));
+  }
+  for (const link of all('#iniciar-visita, [data-visita], [data-modelo], .mast a[href="#visita"]')) {
     link.setAttribute("aria-controls", stage.id);
     link.addEventListener("click", (event) => {
       if (!followsHere(event, link)) return;
       event.preventDefault();
-      visitOrigin = link;
+      const href = link === nav ? start.href : link.href;
       let frame = stage.querySelector("iframe");
-      if (!frame) {
-        frame = document.createElement("iframe");
-        frame.title = "Modelo interativo do Laboratório IFMaker de Frederico Westphalen";
-        frame.allowFullscreen = true;
-        frame.src = link.href;
-        stage.append(frame);
-      } else {
-        frame.src = link.href;
+      if (!frame || link !== nav) {
+        visitOrigin = link;
+        if (!frame) {
+          frame = document.createElement("iframe");
+          frame.title = "Visita interativa em 3D ao Laboratório IFMaker de Frederico Westphalen";
+          frame.allowFullscreen = true;
+          frame.addEventListener("load", () => { stage.removeAttribute("aria-busy"); });
+        }
+        launch.href = href;
+        stage.setAttribute("aria-busy", "true");
+        frame.src = href;
+        if (!frame.isConnected) stage.append(frame);
+        tourState(true);
       }
-      cover.hidden = true;
-      start.hidden = true;
-      stop.hidden = false;
-      stop.focus();
+      stop.focus({preventScroll: true});
+      hero.scrollIntoView({block: "start", behavior: "instant"});
     });
   }
   stop.addEventListener("click", () => {
     stage.querySelector("iframe")?.remove();
-    cover.hidden = false;
-    start.hidden = false;
-    stop.hidden = true;
-    const origin = visitOrigin?.isConnected ? visitOrigin : start;
+    stage.removeAttribute("aria-busy");
+    tourState(false);
+    let origin = visitOrigin?.isConnected ? visitOrigin : start;
     const machine = origin.closest(".machine");
     if (machine) machine.open = true;
-    origin.focus();
+    if (!origin.getClientRects().length || origin.tabIndex === -1) origin = start;
+    origin.focus({preventScroll: true});
+    if (machine) origin.scrollIntoView({block:"center", behavior:"instant"});
+    else hero.scrollIntoView({block:"start", behavior:"instant"});
     visitOrigin = null;
   });
 
