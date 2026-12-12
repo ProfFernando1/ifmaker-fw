@@ -387,3 +387,69 @@
     copy.hidden = false;
   }
 })();
+
+/* A montagem termina exatamente na perspectiva dos três atalhos. */
+;(() => {
+  const root=document.documentElement;
+  clearTimeout(window.ifmakerIntroGuard);
+  const movie=document.getElementById('montagem');
+  const toggle=document.getElementById('montagem-play');
+  const skip=document.getElementById('montagem-fim');
+  const controls=toggle.parentElement;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  const icons={
+    play:'<path fill="currentColor" stroke="none" d="M6 4a1.5 1.5 0 0 1 2.3-1.2l12 8a1.5 1.5 0 0 1 0 2.4l-12 8A1.5 1.5 0 0 1 6 20Z"/>',
+    pause:'<path stroke-width="3.8" d="M8 5v14m8-14v14"/>',
+    again:'<path d="M3 4v6h6M3.5 9.5A9 9 0 1 1 4 16"/>'
+  };
+  let active=false,resume=false,started=false,guard=0,session=0;
+  function button(icon,label){
+    toggle.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true">'+icons[icon]+'</svg>'+label;
+    toggle.setAttribute('aria-label',icon==='pause'?'Pausar montagem':icon==='play'?'Continuar montagem':label);
+  }
+  function finish(){
+    clearTimeout(guard);
+    active=resume=false;
+    session++;
+    movie.pause();
+    root.classList.remove('assembling');
+    if(document.activeElement===skip)toggle.focus({preventScroll:true});
+    skip.hidden=true;
+    button('again',started?'Rever montagem':'Ver montagem');
+  }
+  function play(fresh=false){
+    const id=++session;
+    if(!movie.src)movie.src=movie.dataset.src;
+    if(fresh)movie.currentTime=0;
+    active=true;
+    movie.muted=true;
+    skip.hidden=false;
+    root.classList.add('assembling');
+    button('pause','Pausar');
+    clearTimeout(guard);
+    guard=setTimeout(()=>{if(movie.readyState<2)finish()},9000);
+    movie.play().then(()=>{if(id===session)started=true}).catch(()=>{if(id===session)finish()});
+  }
+  function pause(){
+    session++;
+    movie.pause();
+    button('play','Continuar');
+  }
+  movie.addEventListener('ended',finish);
+  movie.addEventListener('error',()=>{finish();controls.hidden=true});
+  movie.addEventListener('playing',()=>clearTimeout(guard));
+  toggle.addEventListener('click',()=>{if(active&&!movie.paused)pause();else play(!active)});
+  skip.addEventListener('click',finish);
+  document.addEventListener('click',e=>{
+    if(active&&e.target.closest('#iniciar-visita,[data-visita],[data-modelo],.mast a[href="#visita"]'))finish();
+  },true);
+  document.addEventListener('visibilitychange',()=>{
+    if(!active)return;
+    if(document.hidden){resume=!movie.paused;if(resume)pause()}
+    else if(resume){resume=false;play()}
+  });
+  reduce.addEventListener?.('change',e=>{if(e.matches)finish()});
+  controls.hidden=false;
+  if(root.classList.contains('assembling')&&!reduce.matches)play(true);
+  else finish();
+})();

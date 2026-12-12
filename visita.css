@@ -80,7 +80,7 @@ body:has(.page-theme) .lab-tour { --mast-height: 4.91rem; }
 .lab-tour .tour-stop:hover { border-color: var(--green); color: var(--green); }
 .lab-tour.playing .tour-stage {
   border-radius: 1rem; overflow: clip; box-shadow: 0 0 0 1px var(--line);
-  background: #eff4ef url("modelo/previa-maquete.webp") center/contain no-repeat;
+  background: #eff4ef url("modelo/previa-maquete.webp?v=b82141f72a") center/contain no-repeat;
 }
 .lab-tour iframe { height: clamp(24rem,calc(100dvh - var(--mast-height) - 5rem),61rem); }
 .lab-tour .tour-meta { font-size: .9rem; color: var(--muted); margin-top: .8rem; }
@@ -173,3 +173,66 @@ body:has(.page-theme) .lab-tour { --mast-height: 4.91rem; }
 }
 
 html:has(.lab-tour.playing) { scroll-padding-top: 0; }
+
+/* Abertura ilustrada: o pôster final funciona mesmo sem JavaScript. */
+.lab-tour .actions{flex-wrap:wrap}
+.lab-tour .machine-actions{flex:1 1 100%;display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;padding-top:.25rem}
+.machine-actions h2{display:flex;align-items:center;flex-basis:100%;max-width:21rem;gap:.9rem;margin:0;font:inherit;font-weight:650;text-transform:uppercase;color:var(--muted);letter-spacing:.1em;font-size:.74rem}
+.machine-actions h2::after{content:'';flex:1;height:1px;background:var(--line)}
+.lab-tour .machine-actions a,.intro-controls button{display:inline-flex;align-items:center;justify-content:center;gap:.54rem;font-family:inherit;font-size:.95rem;color:var(--green);font-weight:620;line-height:1.35;text-decoration:none;cursor:pointer}
+.lab-tour .machine-actions a{padding:.69rem 1.02rem;border:1px solid color-mix(in srgb, var(--green) 35%,transparent);border-radius:.7rem;min-height:2.85rem;background:color-mix(in srgb,var(--field) 60%,var(--surface,#fff))}
+.machine-actions svg,.intro-controls svg{flex:none}
+.lab-tour .machine-actions a:hover,.intro-controls button:hover{background:color-mix(in srgb,var(--green) 9%,var(--field));border-color:var(--green)}
+.model-link{position:relative}
+.model-link .assembly{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;background:none;mask-image:linear-gradient(90deg,transparent,#000 9% 91%,transparent),linear-gradient(transparent,#000 5% 90%,transparent);mask-composite:intersect;opacity:0;pointer-events:none}
+:root[data-theme=dark] .model-link .assembly{mask-image:none;border-radius:1.1rem}
+.model-link img,.model-link .assembly,.model-point{transition:opacity .24s ease}
+.assembling .model-link img,.assembling .model-point{visibility:hidden;opacity:0;transition:none}
+.assembling .model-link .assembly{opacity:1}
+.assembling .model-point{pointer-events:none}
+.lab-tour .tour-counts{align-items:center;flex-wrap:wrap;row-gap:.05rem}
+.lab-tour .tour-counts .intro-controls:not([hidden]){display:inline-flex;gap:.2rem;flex:none;align-items:center}
+.lab-tour .tour-counts .intro-controls::before{margin-inline-end:.35rem}
+.intro-controls[hidden],.intro-controls button[hidden]{display:none}
+.intro-controls button{border:1px solid transparent;border-radius:.5rem;background:none;font-size:.89rem;min-height:2.65rem;padding:.36rem .5rem;gap:.45rem}
+.intro-controls button:focus-visible,.machine-actions a:focus-visible{outline:3px solid #d6692e;outline-offset:2px}
+.lab-tour .tour-counts .refs{display:none}
+@media(min-width:1220px){.lab-tour .tour-counts .refs{display:inline-flex}}
+@media(max-width:1120px){
+ .lab-tour .machine-actions a{font-size:.91rem;padding-inline:.85rem}
+ .lab-tour .tour-counts,.lab-tour .tour-counts span{font-size:.84rem;gap:.5rem}
+}
+@media(max-width:54rem){
+ .lab-tour .machine-actions{justify-content:center;padding-top:.25rem}
+ .machine-actions h2{max-width:none;justify-content:center}
+ .machine-actions h2::before{content:'';width:4rem;height:1px;background:var(--line)}
+ .machine-actions h2::after{flex:none;width:4rem}
+}
+@media(max-width:40rem){
+ .lab-tour .hero{gap:.8rem}
+ .lab-tour .machine-actions{gap:.5rem}
+ .lab-tour .tour-counts{margin-top:-.25rem;gap:.38rem;font-size:.8rem}
+ .lab-tour .tour-counts span{font-size:.8rem;gap:.38rem}
+ .intro-controls button{font-size:.81rem;gap:.32rem;padding-inline:.31rem}
+ .lab-tour .machine-actions a{padding-inline:.74rem;font-size:.88rem;gap:.45rem}
+}
+@media(max-width:395px){.lab-tour .tour-counts .items{display:none}}
+@media(max-width:350px){
+ .lab-tour .machine-actions a{padding-inline:.55rem;font-size:.8rem;gap:.32rem}
+ .lab-tour .machine-actions{gap:.4rem}
+}
+@media(max-height:32rem) and (min-width:40rem) and (max-width:54rem){
+ .lab-tour .machine-actions{justify-content:flex-start;gap:.4rem}
+ .lab-tour .machine-actions a{padding-inline:.6rem;font-size:.81rem}
+ .machine-actions h2,.lab-tour .tour-counts .items{display:none}
+}
+@media(prefers-reduced-motion:reduce){.model-link img,.model-link .assembly,.model-point{transition:none}}
+/* Manter os controles dentro da tela ao girar o celular durante a visita. */
+body:has(.lab-tour.playing) .offline-notice{display:none}
+@media screen and (max-height:34rem){
+ body:has(.lab-tour.playing) .topbar{display:none}
+ html:has(.lab-tour.playing){scroll-padding-top:0}
+ .lab-tour.playing iframe{height:max(15rem,calc(100dvh - 3.55rem))}
+}
+@media print{.lab-tour .machine-actions,.intro-controls,.model-link .assembly{display:none}.assembling .model-link img{visibility:visible;opacity:1}}
+
